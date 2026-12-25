@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bravico</title>
+  <link rel="preload" as="image" href="assets/sessoes/hero-mobile.webp" media="(max-width: 600px)" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/sessoes/hero.webp" media="(min-width: 600.02px)" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/logo-bravico.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.27/dist/lenis.css" />
+  <style>
+    :root {
+      --red: #b3202a;
+      --red-dark: #8e1520;
+      --cream: #fdf3dc;
+      --dark: #1a0d0d;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* esconde só a barra de rolagem; a página continua rolando */
+    html, body { scrollbar-width: none; -ms-overflow-style: none; }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+    html, body { overflow-x: hidden; }
+    @supports (overflow: clip) { html, body { overflow-x: clip; } }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: var(--dark);
+      color: #fff;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ---------- HERO ---------- */
+    .hero {
+      /* logo acima do "200ml" na foto do fundo: a etiqueta nunca fica abaixo daqui */
+      --ate-200ml: calc(18px + max(405px, 43.6vw));
+      position: relative;
+      min-height: min(100vh, calc(var(--ate-200ml) + 400px));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--dark);
+    }
+
+    /* foto: largura total, começando logo abaixo do menu (como no print) */
+    .hero__bg {
+      position: absolute;
+      top: 76px;
+      left: 0;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1228 / 740;
+      min-height: 560px;
+      object-fit: cover;
+      object-position: center top;
+      z-index: 0;
+      /* a foto some suavemente na base, sem corte reto */
+      -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+              mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+    }
+
+    /* leve luz no centro para destacar o produto */
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        /* holofote lateral vindo do canto superior direito, como a luz da foto */
+        linear-gradient(215deg, rgba(255, 214, 120, .45) 0%, rgba(255, 196, 90, .18) 28%, rgba(255, 180, 70, 0) 55%),
+        /* luz amarela leve sobre o produto */
+        radial-gradient(ellipse 26% 36% at 50% 38%, rgba(255, 200, 80, .35) 0%, rgba(255, 200, 80, 0) 100%);
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+    }
+
+    /* sombras leves no topo e na base, fundindo a foto no fundo escuro */
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(to bottom, var(--dark) 0, var(--dark) 66px, rgba(26, 13, 13, .35) 100px, rgba(26, 13, 13, 0) 170px),
+        linear-gradient(to top, var(--dark) 0%, rgba(26, 13, 13, .72) 8%, rgba(26, 13, 13, .36) 18%, rgba(26, 13, 13, .1) 31%, rgba(26, 13, 13, 0) 42%);
+      pointer-events: none;
+    }
+
+    /* ---------- NAV ---------- */
+    .nav {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex: 1 0 auto;
+      max-height: var(--ate-200ml);
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 22px 70px;
+    }
+
+    .nav__links {
+      display: flex;
+      align-items: center;
+      min-height: 48px;
+      gap: 22px;
+      list-style: none;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+
+    .nav__links a { transition: opacity .2s; }
+    .nav__links a:hover { opacity: .7; }
+
+    .nav__actions { display: flex; gap: 14px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      height: 48px;
+      padding: 0 28px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      transition: transform .2s, box-shadow .2s, background .2s;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn--ghost {
+      background: rgba(20, 10, 10, .75);
+      border: 1px solid rgba(255, 255, 255, .15);
+      backdrop-filter: blur(6px);
+    }
+    .btn--ghost:hover { background: rgba(40, 20, 20, .85); }
+
+    .btn--cream {
+      background: var(--cream);
+      color: #2a1414;
+      padding-right: 6px;
+    }
+
+    .btn--red {
+      height: 54px;
+      background: linear-gradient(180deg, #c42a33, var(--red-dark));
+      box-shadow: 0 10px 30px rgba(179, 32, 42, .45);
+      padding-right: 8px;
+    }
+    .btn--red:hover { box-shadow: 0 14px 36px rgba(179, 32, 42, .6); }
+
+    .btn--outline {
+      height: 54px;
+      background: rgba(20, 10, 10, .6);
+      border: 1px solid rgba(255, 255, 255, .2);
+      padding-right: 8px;
+    }
+
+    .btn__icon {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 16px;
+    }
+    .btn--cream .btn__icon { background: var(--red); color: #fff; }
+    .btn--red .btn__icon,
+    .btn--outline .btn__icon { width: 38px; height: 38px; background: #fff; color: var(--red); }
+
+    /* ---------- CONTEÚDO ---------- */
+    .hero__content {
+      position: relative;
+      z-index: 2;
+      padding: 0 20px 36px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 30px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .12);
+      border: 1px solid rgba(255, 255, 255, .35);
+      backdrop-filter: blur(8px);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+    .badge__icon { color: #ff5a3c; font-size: 14px; }
+
+    .hero__title {
+      font-family: "Bowlby One", sans-serif;
+      font-weight: 400;
+      font-size: clamp(30px, 4vw, 56px);
+      line-height: 1.02;
+      text-transform: uppercase;
+      color: var(--cream);
+      letter-spacing: .01em;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, .35);
+    }
+
+    .hero__text {
+      max-width: 620px;
+      margin-top: 16px;
+      font-size: clamp(15px, 1.45vw, 19px);
+      font-weight: 300;
+      line-height: 1.4;
+      color: rgba(255, 255, 255, .9);
+    }
+
+    .hero__ctas {
+      display: flex;
+      gap: 14px;
+      margin-top: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* ---------- RESPONSIVO ---------- */
+    @media (max-width: 860px) {
+      .nav { padding: 18px 20px; }
+      .nav__links { display: none; }
+      .nav__actions .btn--ghost { display: none; }
+    }
+
+    /* ---------- SEÇÃO 2: CRUNCH ---------- */
+    .crunch {
+      position: relative;
+      padding: 24px 40px 60px;
+      background: linear-gradient(to bottom, var(--dark) 0%, #2a0a0a 60%, #4a0f0f 100%);
+    }
+
+    .crunch__inner {
+      position: relative;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .crunch__photo {
+      display: block;
+      width: calc(100% - 50px);
+      margin-left: 50px;
+      aspect-ratio: 1441 / 1091;
+      max-height: 780px;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 36px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .45);
+    }
+
+    /* escurece levemente a esquerda para a copy respirar */
+    .crunch__shade {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50px;
+      width: 45%;
+      border-radius: 36px 0 0 36px;
+      background: linear-gradient(to right, rgba(26, 13, 13, .55) 0%, rgba(26, 13, 13, 0) 100%);
+      pointer-events: none;
+    }
+
+    .crunch__content {
+      position: absolute;
+      top: 60px;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .crunch .badge { margin-bottom: 28px; }
+
+    .crunch__title {
+      font-family: "Bowlby One", sans-serif;
+      font-weight: 400;
+      font-size: clamp(32px, 4.4vw, 60px);
+      line-height: 1.08;
+      text-transform: uppercase;
+      color: #f6c35b;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, .3);
+    }
+
+    .vote {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 40px;
+    }
+
+    .vote__btn {
+      width: 230px;
+      height: 64px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      background: rgba(40, 20, 20, .35);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #fff;
+      font-family: "Bowlby One", sans-serif;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      cursor: pointer;
+      transition: background .2s, transform .2s, border-color .2s;
+    }
+    .vote__btn:hover { background: rgba(60, 25, 25, .5); transform: translateX(4px); }
+    .vote__btn.is-active { background: rgba(179, 32, 42, .7); border-color: rgba(255, 255, 255, .4); }
+
+    .vote__thanks {
+      margin-top: 16px;
+      font-size: 14px;
+      color: var(--cream);
+      opacity: 0;
+      transition: opacity .3s;
+    }
+    .vote__thanks.is-visible { opacity: 1; }
+
+    @media (max-width: 860px) {
+      .crunch { padding: 24px 20px 40px; }
+      .crunch__photo { width: 100%; margin-left: 0; border-radius: 24px; aspect-ratio: 3 / 4; object-position: 40% center; }
+      .crunch__shade { left: 0; width: 70%; border-radius: 24px 0 0 24px; }
+      .crunch__content { top: 30px; left: 20px; }
+      .vote__btn { width: 190px; height: 54px; font-size: 13px; }
+    }
+
+    /* ---------- SEÇÃO 3: CONTATO ---------- */
+    .contact {
+      position: relative;
+      min-height: max(780px, 65.23vw + 110px); /* altura da foto inteira (1455 x 949) + 110px, para ficar maior que a seção 3 */
+      display: flex;
+      align-items: center;
+      padding: 50px 6.5%;
+      overflow: hidden;
+      background: url("assets/sessoes/contato-fundo.webp") right center / cover no-repeat, #1a0d0d;
+    }
+
+    /* escurece levemente a esquerda, atrás do formulário */
+    .contact::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, rgba(20, 8, 8, .45) 0%, rgba(20, 8, 8, .15) 40%, rgba(20, 8, 8, 0) 60%);
+      pointer-events: none;
+    }
+
+    .contact__card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 415px;
+      padding: 30px 28px 28px;
+      border-radius: 22px;
+      background: rgba(110, 10, 18, .82);
+      border: 1px solid rgba(255, 255, 255, .08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, .35);
+      text-align: center;
+    }
+
+    .contact .badge {
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .contact__title {
+      font-family: "Bowlby One", sans-serif;
+      font-weight: 400;
+      font-size: clamp(20px, 2vw, 24px);
+      line-height: 1.12;
+      text-transform: uppercase;
+      color: var(--cream);
+    }
+
+    .contact__sub {
+      margin: 10px 0 20px;
+      font-size: 15px;
+      font-weight: 300;
+      color: rgba(255, 255, 255, .9);
+    }
+
+    .contact__form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, .16);
+      background: rgba(60, 5, 10, .35);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s, background .2s;
+    }
+    .field::placeholder { color: rgba(255, 255, 255, .9); text-transform: uppercase; }
+    .field:focus { border-color: rgba(255, 255, 255, .45); background: rgba(60, 5, 10, .55); }
+    textarea.field { height: 118px; resize: none; }
+
+    .contact__form .btn--red {
+      justify-content: center;
+      width: 100%;
+      height: 58px;
+      margin-top: 8px;
+      border: none;
+      color: #fff;
+      font-family: inherit;
+      padding-right: 28px;
+    }
+
+    .contact__thanks {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--cream);
+      min-height: 1.2em;
+    }
+
+    @media (max-width: 860px) {
+      .contact {
+        min-height: 0;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 420px 20px 40px;
+        background-position: 75% top;
+        background-size: auto 520px;
+      }
+      .contact::before { background: linear-gradient(to bottom, rgba(26, 13, 13, 0) 0, rgba(26, 13, 13, 0) 360px, #1a0d0d 500px); }
+      .contact__card { max-width: none; }
+    }
+
+    /* ---------- SEÇÃO 4: PRODUTO EM VETOR ---------- */
+    .showcase {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1235 / 905;
+      overflow: hidden;
+      background: url("assets/sessoes/vulcao-fundo.webp") center / cover no-repeat, #134a2a;
+    }
+
+    .showcase__peppers, .showcase__bottle { z-index: 1; }
+
+    .showcase__layer {
+      position: absolute;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .showcase__peppers {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      animation: float-slow 9s ease-in-out infinite;
+    }
+
+    .showcase__bottle {
+      left: 11.2%;
+      top: 8%;
+      width: 71.3%;
+      animation: float 6s ease-in-out infinite;
+      filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .35));
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-14px); }
+    }
+    @keyframes float-slow {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(8px) scale(1.01); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .showcase__peppers, .showcase__bottle { animation: none; }
+    }
+
+    @media (max-width: 860px) {
+      .showcase { aspect-ratio: 4 / 5; }
+      .showcase__bottle { left: -18%; top: 12%; width: 136%; }
+    }
+
+    /* ---------- SEÇÃO 5: HOW TO EAT ---------- */
+    .eat {
+      padding: 26px 20px 110px;
+      background: #9b1c22;
+      text-align: center;
+    }
+
+    .eat .badge {
+      background: rgba(0, 0, 0, .12);
+      border-color: rgba(255, 255, 255, .14);
+      font-size: 11px;
+      padding: 9px 22px;
+      margin-bottom: 18px;
+    }
+
+    .eat__title {
+      font-family: "Bowlby One", sans-serif;
+      font-weight: 400;
+      font-size: clamp(28px, 3.6vw, 40px);
+      line-height: 1.1;
+      text-transform: uppercase;
+      color: var(--cream);
+    }
+
+    .eat__sub {
+      margin-top: 14px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, .9);
+    }
+
+    .eat__grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      max-width: 740px;
+      margin: 60px auto 0;
+    }
+
+    .eat__card {
+      overflow: hidden;
+      border-radius: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, .25);
+    }
+    .eat__card img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .6s ease;
+    }
+    .eat__card:hover img { transform: scale(1.04); }
+
+    .eat__card--wide { grid-column: 1 / -1; aspect-ratio: 620 / 540; }
+    .eat__card--wide img { object-position: center 30%; }
+    .eat__card--tall { aspect-ratio: 318 / 478; margin-top: 18px; }
+
+    @media (max-width: 600px) {
+      .eat { padding-bottom: 60px; }
+      .eat__grid { gap: 14px; margin-top: 36px; }
+      .eat__card { border-radius: 20px; }
+      .eat__card--tall { margin-top: 0; }
+    }
+
+    /* ---------- SEÇÃO 6: ORIGEM / BAHIA ---------- */
+    .origin {
+      position: relative;
+      min-height: 820px;
+      padding: 90px 4.5% 70px;
+      overflow: hidden;
+      background: linear-gradient(to bottom, #6e6426 0%, #5b5520 45%, #3a3f12 100%);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .origin__bg {
+      position: absolute;
+      top: 0;
+      right: -6%;
+      width: 92%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 0;
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 30%);
+              mask-image: linear-gradient(to right, transparent 0%, #000 30%);
+    }
+
+    /* escurece da esquerda e de baixo, como na referência */
+    .origin::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 70% at 0% 0%, rgba(22, 10, 8, .45) 0%, rgba(22, 10, 8, .18) 50%, rgba(22, 10, 8, 0) 100%),
+        linear-gradient(to right, rgba(22, 10, 8, .15) 0%, rgba(22, 10, 8, 0) 40%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .origin__head,
+    .origin__cards { position: relative; z-index: 2; }
+
+    .origin .badge {
+      gap: 12px;
+      padding: 12px 24px;
+      font-size: 15px;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, .04);
+      border-color: rgba(255, 255, 255, .14);
+      margin-bottom: 26px;
+    }
+
+    .flag {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .25);
+    }
+
+    .origin__title {
+      font-family: "Bowlby One", sans-serif;
+      font-weight: 400;
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.08;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .origin__title,
+    .origin__sub { text-shadow: 0 2px 14px rgba(0, 0, 0, .45); }
+
+    .origin__sub {
+      margin-top: 18px;
+      font-size: clamp(16px, 1.6vw, 22px);
+      font-weight: 300;
+      color: rgba(255, 255, 255, .88);
+    }
+
+    .origin__cards {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    /* posições e tamanhos conforme o print de referência */
+    .origin__cards .feature { position: absolute; pointer-events: auto; }
+    .feature--a { left: 17%; top: 53%; width: 30%; }
+    .feature--b { left: 74.3%; top: 22.5%; width: 23.2%; padding: 22px 20px 24px; }
+    .feature--b .feature__icon { margin-bottom: 18px; }
+    .feature--b .feature__text { font-size: 14px; }
+
+    .feature {
+      padding: 30px 24px 32px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, .07) 0%, rgba(255, 255, 255, .01) 100%), rgba(20, 10, 6, .1);
+      border: 1px solid rgba(255, 255, 255, .18);
+      backdrop-filter: blur(3px) saturate(120%);
+      -webkit-backdrop-filter: blur(3px) saturate(120%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+    }
+
+    .feature__icon {
+      width: 38px;
+      height: 38px;
+      color: #fff;
+      margin-bottom: 30px;
+    }
+
+    .feature__title {
+      font-family: "Bowlby One", sans-serif;
+      font-weight: 400;
+      font-size: 15px;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .feature__title span { color: #f6c35b; }
+
+    .feature__text {
+      font-size: 15px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, .9);
+    }
+
+    .feature__title,
+    .feature__text { text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+
+    @media (max-width: 860px) {
+      .origin { min-height: 0; padding: 60px 20px 40px; }
+      .origin__bg { width: 100%; opacity: .55; }
+      .origin__cards { position: static; display: grid; gap: 14px; margin-top: 40px; }
+      .origin__cards .feature { position: static; width: auto; }
+    }
+
+    /* ---------- SEÇÃO 8: CELEBRATION ---------- */
+    /* fundo: a mesma foto com as bordas prolongadas, para não aparecer margem */
+    .celebrate {
+      position: relative;
+      overflow: hidden;
+      background: url("assets/sessoes/celebracao-fundo.webp") center top / auto 100% no-repeat, #1a0000;
+    }
+
+    .celebrate__inner {
+      position: relative;
+      max-width: 1000px;
+      margin: 0 auto;
+      aspect-ratio: 2303 / 2723;
+    }
+
+    .celebrate__bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .celebrate__title {
+      position: absolute;
+      top: 5%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(620px, 90%);
+      font-family: "Bowlby One", sans-serif;
+      font-weight: 400;
+      font-size: clamp(26px, 4.4vw, 46px);
+      line-height: 1.08;
+      text-align: center;
+      text-transform: uppercase;
+      color: var(--cream);
+      text-shadow: 0 4px 24px rgba(0, 0, 0, .5);
+    }
+
+    .step {
+      position: absolute;
+      width: 27%;
+      padding: 18px 18px 22px;
+      border-radius: 12px;
+      background: rgba(60, 0, 4, .32);
+      border: 1px solid rgba(255, 255, 255, .14);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .step--1 { left: 5%;  top: 23%; }
+    .step--2 { right: 5%; top: 36%; }
+    .step--3 { left: 1%;  top: 60%; }
+    .step--4 { right: 1%; top: 73%; }
+
+    .step__num {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #0f5a32;
+      font-family: "Bowlby One", sans-serif;
+      font-size: 13px;
+      color: #fff;
+      margin-bottom: 22px;
+    }
+
+    .step__title {
+      font-family: "Bowlby One", sans-serif;
+      font-weight: 400;
+      font-size: 15px;
+      line-height: 1.25;
+      text-transform: uppercase;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .step__text {
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, .88);
+    }
+
+    @media (max-width: 760px) {
+      .celebrate__inner { aspect-ratio: auto; padding: 60px 20px 40px; display: flex; flex-direction: column; gap: 14px; }
+      .celebrate__bg { opacity: .55; }
+      .celebrate__title { position: relative; top: 0; left: 0; transform: none; width: auto; margin-bottom: 20px; }
+      .step { position: relative; left: auto !important; right: auto !important; top: auto !important; width: auto; }
+    }
+
+    /* ---------- RODAPÉ ---------- */
+    .footer {
+      position: relative;
+      overflow: hidden;
+      padding: 60px 4% 0;
+      background: #0a3a1f;
+    }
+
+    .footer__top {
+      display: grid;
+      grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+      gap: 60px;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* card vermelho com a foto */
+    .footer__card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 32px;
+      aspect-ratio: 560 / 900;
+      max-height: 900px;
+      background: linear-gradient(to right, #e3201f 0%, #d81a1a 60%, #a80d0f 100%);
+    }
+
+    .footer__card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      top: auto;
+      height: 84%;
+      /* topo da foto funde no vermelho do card */
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%);
+              mask-image: linear-gradient(to bottom, transparent 0%, #000 12%);
+    }
+
+    .footer__card-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 24px 0;
+      text-align: center;
+    }
+
+    .footer__card .badge {
+      font-size: 12px;
+      padding: 8px 18px;
+      background: rgba(255, 255, 255, .1);
+      border-color: rgba(255, 255, 255, .35);
+      margin-bottom: 18px;
+    }
+    .footer__card .badge svg { width: 16px; height: 16px; }
+
+    .footer__title {
+      font-family: "Bowlby One", sans-serif;
+      font-weight: 400;
+      font-size: clamp(24px, 3vw, 38px);
+      line-height: 1.12;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .btn--black {
+      margin-top: 26px;
+      height: 52px;
+      padding-right: 8px;
+      background: #111;
+      color: #fff;
+    }
+    .btn--black .btn__icon { width: 36px; height: 36px; background: #fff; color: #111; }
+
+    /* colunas de links */
+    .footer__nav { padding-top: 6px; }
+
+    .footer__logo { width: 120px; margin-bottom: 44px; }
+
+    .footer__group + .footer__group { margin-top: 40px; }
+
+    .footer__heading {
+      font-family: "Bowlby One", sans-serif;
+      font-weight: 400;
+      font-size: 15px;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+      color: #fff;
+      margin-bottom: 18px;
+    }
+
+    .footer__links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 14px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .9);
+    }
+    .footer__links a { transition: color .2s; }
+    .footer__links a:hover { color: #f6c35b; }
+
+    .footer__cta {
+      justify-content: space-between;
+      width: min(100%, 380px);
+      height: 60px;
+      padding: 0 10px 0 26px;
+      background: var(--cream);
+      color: #2a1414;
+    }
+    .footer__cta .btn__icon { width: 34px; height: 34px; background: var(--red); color: #fff; }
+
+    /* nome gigante */
+    .footer__brand {
+      margin-top: 50px;
+      font-family: "Poppins", sans-serif;
+      font-weight: 500;
+      font-size: 20.5vw;
+      line-height: .8;
+      letter-spacing: -.02em;
+      text-align: center;
+      color: var(--cream);
+      white-space: nowrap;
+      user-select: none;
+      transform: translateY(6%);
+    }
+
+    @media (max-width: 860px) {
+      .footer__top { grid-template-columns: 1fr; gap: 40px; }
+      .footer__card { aspect-ratio: 4 / 5; }
+    }
+
+    /* ---------- LINHA DE MOLHOS (carrossel) ----------
+       Medidas tiradas do layout de 1235 x 779 px: 1cqw = 12,35px do print. */
+    .line {
+      --bg: #62110e; --word: #a6181c; --star: #d00f16;
+      --title: #e3e1a9; --text: #e3e1a9;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      touch-action: pan-y;
+      user-select: none;
+      outline: none;
+      transition: background-color .9s ease, color .9s ease;
+    }
+    .line__frame {
+      position: relative;
+      width: min(100vw, 158.5vh);
+      aspect-ratio: 1235 / 779;
+      margin: 0 auto;
+      container-type: inline-size;
+    }
+    .line__words {
+      position: absolute; inset: 0;
+      font-family: "Bowlby One", sans-serif;
+      text-transform: uppercase;
+      color: var(--word);
+      pointer-events: none;
+      transition: color .9s ease;
+    }
+    .line__words svg {
+      position: absolute; left: .57cqw;
+      width: 50.93cqw; height: 8.66cqw;
+      overflow: visible;
+      fill: currentColor;
+      font-size: 134px;
+    }
+    .line__words svg:nth-child(1) { top: 1.54cqw; }
+    .line__words svg:nth-child(2) { top: 13.6cqw; }
+    .line__words svg:nth-child(3) { top: 25.67cqw; }
+    .line__words svg:nth-child(4) { top: 37.73cqw; }
+    .line__words svg:nth-child(5) { top: 49.8cqw; }
+
+    .line__eyebrow {
+      position: absolute; top: 2.9cqw; left: 50%; transform: translateX(-50%);
+      z-index: 5;
+      font-size: max(10px, 1.05cqw); font-weight: 500;
+      letter-spacing: .3em; white-space: nowrap; text-transform: uppercase;
+    }
+    .line__count {
+      position: absolute; top: 2.3cqw; right: 4.05cqw; z-index: 5;
+      font-family: "Bowlby One", sans-serif;
+      font-size: max(15px, 1.65cqw); color: #fff;
+    }
+    .line__count small { font-size: .85em; }
+    .line__head { position: absolute; inset: 0; pointer-events: none; }
+    .line__star {
+      position: absolute; left: 52.23cqw; top: 1.94cqw;
+      width: 51.01cqw; height: 43.64cqw;
+    }
+    .line__star img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      opacity: 0; transition: opacity .9s ease;
+    }
+    .line__star img.is-on { opacity: 1; }
+    .line__stage {
+      position: absolute; inset: 0;
+      perspective: 1400px;
+      pointer-events: none;
+    }
+    .line__spoon {
+      position: absolute;
+      opacity: 0;
+      will-change: opacity;
+      filter: drop-shadow(0 2.4cqw 3cqw rgba(0,0,0,.35));
+    }
+    /* geometria por sabor (--sl/--st/--sw): cada PNG tem margens/proporção próprias; os valores igualam
+       a área visível da colher à do Caseirinho (topo em 23.2cqw, cabo sangrando pela borda inferior) */
+    .line__spoon { left: var(--sl, 11.34cqw); top: var(--st, 22.27cqw); width: var(--sw, 17.49cqw); }
+    .line__spoon { transition: opacity .9s ease; } /* mesmo tempo/ease do fundo (.line) */
+    .line__spoon.is-active { opacity: 1; }
+
+    /* Garrafa 3D (GSAP): wrapper > float > slide > img, sombra embaixo */
+    .line__bottle { position: absolute; left: 26.7cqw; top: 4.86cqw; width: 40cqw; perspective: 1200px; }
+    .bottle-float, .bottle-slide { position: relative; transform-style: preserve-3d; will-change: transform; }
+    .bottle-slide { will-change: transform, opacity, filter; }
+    .bottle-slide img {
+      display: block; width: 100%; height: auto;
+      filter: drop-shadow(0 30px 40px rgba(0,0,0,.35));
+      -webkit-user-drag: none; user-select: none;
+    }
+    .bottle-shadow-wrap { position: absolute; left: 22%; right: 22%; bottom: 1%; height: 7%; z-index: -1; }
+    .bottle-shadow {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: #000; opacity: .35; filter: blur(18px);
+    }
+
+
+    .line__panel { position: absolute; inset: 0; pointer-events: none; }
+    .line__title {
+      position: absolute; left: 78.2cqw; top: 23.5cqw;
+      transform: translate(-50%, -50%);
+      width: 32cqw;
+      font-family: "Bowlby One", sans-serif;
+      font-size: 3.1cqw; font-weight: 400;
+      line-height: 1.06; text-align: center; text-transform: uppercase;
+      color: var(--title);
+      transition: color .9s ease;
+    }
+    .line__info {
+      position: absolute; left: 80.4cqw; top: 45.6cqw;
+      transform: translateX(-50%);
+      width: 36cqw; text-align: center;
+    }
+    .line__name {
+      font-family: "Bowlby One", sans-serif;
+      font-size: 2.3cqw; font-weight: 400; line-height: 1.2;
+      color: var(--title);
+      transition: color .9s ease;
+    }
+    .line__meta {
+      margin-top: .55cqw; font-size: max(11px, 1.13cqw);
+      display: flex; justify-content: center; align-items: center; gap: .9em;
+    }
+    .line__heat { display: inline-flex; gap: .35em; }
+    .line__heat svg { width: .75em; height: .9em; fill: currentColor; }
+    .line__heat svg.off { opacity: .35; }
+    .line__desc {
+      margin: .9cqw auto 0; max-width: 33cqw;
+      font-size: max(12px, 1.25cqw); line-height: 1.45;
+    }
+    .line__tags {
+      margin-top: 1.6cqw; list-style: none;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: .5cqw;
+    }
+    .line__tags li {
+      padding: .45cqw 1.05cqw; border: 1px solid currentColor; border-radius: 999px;
+      font-size: max(11px, 1.05cqw);
+    }
+
+    @media (max-width: 860px) {
+      .line__frame {
+        width: 100%; aspect-ratio: auto; min-height: 100svh;
+        padding: 96px 6vw 44px;
+        display: flex; flex-direction: column; align-items: center; gap: 32px;
+      }
+      .line__words { display: flex; flex-direction: column; justify-content: space-around; }
+      .line__words svg { position: static; width: 100%; height: auto; }
+      .line__eyebrow { top: 30px; font-size: 10px; letter-spacing: .2em; white-space: normal; width: 90%; text-align: center; }
+      .line__count { top: 56px; right: 50%; transform: translateX(50%); font-size: 15px; }
+      .line__head {
+        position: relative; inset: auto;
+        width: 100%; max-width: 440px; aspect-ratio: 630 / 539;
+        display: grid; place-items: center;
+      }
+      .line__star { left: 0; top: 0; width: 100%; height: 100%; }
+      .line__stage { position: relative; inset: auto; width: 100%; max-width: 420px; height: 68vw; max-height: 380px; }
+      .line__spoon { left: 6%; top: 10%; width: auto; height: 88%; }
+      .line__bottle { left: 22%; top: -6%; width: auto; height: 112%; }
+      .line__bottle .bottle-float, .line__bottle .bottle-slide { height: 100%; }
+      .line__bottle .bottle-slide img { width: auto; height: 100%; }
+      .line__panel { position: relative; inset: auto; width: 100%; }
+      .line__title { position: relative; left: auto; top: auto; transform: none; width: 80%; font-size: clamp(22px, 7vw, 32px); }
+      .line__info { position: static; transform: none; width: 100%; }
+      .line__name { font-size: clamp(22px, 6.4vw, 30px); }
+      .line__meta { margin-top: 8px; font-size: 13px; }
+      .line__desc { margin-top: 12px; max-width: 30em; font-size: 14px; }
+      .line__tags { margin-top: 16px; gap: 8px; }
+      .line__tags li { padding: 5px 13px; font-size: 12px; }
+    }
+    /* Desktop: seção mais alta (880 em vez de 779), conteúdo recentralizado e um 6º BRAVICO no fundo.
+       A colher desce o dobro para o cabo continuar encostado na base. */
+    .line__words svg:nth-child(6) { display: none; }
+    @media (min-width: 861px) {
+      .line__frame { aspect-ratio: 1235 / 880; }
+      .line__words svg:nth-child(6) { display: block; top: 61.86cqw; }
+      .line__head, .line__stage, .line__panel { inset: 4.09cqw 0 -4.09cqw; }
+      .line__spoon { margin-top: 4.09cqw; }
+    }
+    /* ---------- LINHA MARINADA (temperos líquidos) ----------
+       Mesma grade do carrossel de molhos: layout de 1235 x 779 px, 1cqw = 12,35px. */
+    .mar {
+      --bg: #978f0c; --word: #87810d; --ink: #403115;
+      position: relative; overflow: hidden;
+      background: var(--bg); color: var(--ink);
+      touch-action: pan-y; user-select: none; outline: none;
+      transition: background-color .9s ease, color .9s ease;
+    }
+    .mar__frame {
+      position: relative; margin: 0 auto;
+      width: min(100vw, 158.5vh); aspect-ratio: 1235 / 779;
+      container-type: inline-size;
+    }
+    .mar__words {
+      position: absolute; inset: 0; pointer-events: none;
+      font-family: "Bowlby One", sans-serif; color: var(--word);
+      transition: color .9s ease;
+    }
+    .mar__col { position: absolute; top: 0; bottom: 0; width: 50.93cqw; }
+    .mar__col--l { left: .57cqw; }
+    .mar__col--r { left: 60.3cqw; }
+    .mar__col svg { position: absolute; left: 0; width: 100%; height: 8.66cqw; overflow: visible; fill: currentColor; }
+    .mar__col svg:nth-child(1) { top: 1.54cqw; }
+    .mar__col svg:nth-child(2) { top: 13.6cqw; }
+    .mar__col svg:nth-child(3) { top: 25.67cqw; }
+    .mar__col svg:nth-child(4) { top: 37.73cqw; }
+    .mar__col svg:nth-child(5) { top: 49.8cqw; }
+
+    .mar__eyebrow {
+      position: absolute; top: 2.9cqw; left: 50%; transform: translateX(-50%); z-index: 5;
+      font-size: max(10px, 1.05cqw); font-weight: 600;
+      letter-spacing: .3em; white-space: nowrap; text-transform: uppercase;
+    }
+    .mar__count {
+      position: absolute; top: 2.3cqw; right: 4.05cqw; z-index: 5;
+      font-family: "Bowlby One", sans-serif; font-size: max(15px, 1.65cqw); color: #fff;
+    }
+    .mar__count small { font-size: .85em; }
+
+    .mar__hl {
+      position: absolute; top: 29.8cqw; transform: translate(-50%, -50%); z-index: 3;
+      width: 30cqw; margin: 0;
+      font-family: "Bowlby One", sans-serif; font-weight: 400;
+      font-size: 3.5cqw; line-height: 1.08; text-align: center; text-transform: uppercase;
+      pointer-events: none;
+    }
+    .mar__hl--l { left: 22.6cqw; }
+    .mar__hl--r { left: 81.4cqw; }
+
+    .mar__stage { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+    .mar__bottle { position: absolute; perspective: 1200px; left: var(--bl); top: var(--bt); width: var(--bw); }
+    .mar__bottle .bottle-slide img { filter: drop-shadow(0 2.4cqw 3cqw rgba(0,0,0,.3)); }
+
+    .mar__info {
+      position: absolute; left: 81.4cqw; top: 43.6cqw; transform: translateX(-50%); z-index: 3;
+      width: 34cqw; text-align: center; pointer-events: none;
+    }
+    .mar__name { font-family: "Bowlby One", sans-serif; font-weight: 400; font-size: 2.3cqw; line-height: 1.2; }
+    .mar__kind { margin-top: .5cqw; font-size: max(11px, 1.13cqw); opacity: .85; }
+    .mar__desc { margin: .8cqw auto 0; max-width: 27cqw; font-size: max(12px, 1.25cqw); line-height: 1.45; }
+    .mar__tags {
+      margin-top: 1.2cqw; list-style: none;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: .5cqw;
+    }
+    .mar__tags li { padding: .45cqw 1.05cqw; border: 1px solid currentColor; border-radius: 999px; font-size: max(11px, 1.05cqw); }
+
+
+    @media (max-width: 860px) {
+      .mar__frame {
+        width: 100%; aspect-ratio: auto; min-height: 100svh;
+        padding: 96px 6vw 44px;
+        display: flex; flex-direction: column; align-items: center; gap: 20px;
+      }
+      .mar__col { display: flex; flex-direction: column; justify-content: space-around; width: 92%; }
+      .mar__col--l { left: 0; } .mar__col--r { display: none; }
+      .mar__col svg { position: static; width: 100%; height: auto; }
+      .mar__eyebrow { top: 30px; font-size: 10px; letter-spacing: .2em; white-space: normal; width: 90%; text-align: center; }
+      .mar__count { top: 56px; right: 50%; transform: translateX(50%); font-size: 15px; }
+      .mar__hl { position: relative; left: auto !important; top: auto; transform: none; width: 90%; font-size: clamp(22px, 7vw, 32px); }
+      .mar__stage { position: relative; inset: auto; width: 100%; max-width: 420px; height: 92vw; max-height: 440px; }
+      .mar__bottle { left: 50%; top: 0; width: auto; height: 100%; transform: translateX(-50%); }
+      .mar__bottle .bottle-float, .mar__bottle .bottle-slide { height: 100%; }
+      .mar__bottle .bottle-slide img { width: auto; height: 100%; }
+      .mar__info { position: static; transform: none; width: 100%; }
+      .mar__name { font-size: clamp(22px, 6.4vw, 30px); }
+      .mar__kind { margin-top: 8px; font-size: 13px; }
+      .mar__desc { margin-top: 10px; max-width: 30em; font-size: 14px; }
+      .mar__tags { margin-top: 14px; gap: 8px; }
+      .mar__tags li { padding: 5px 13px; font-size: 12px; }
+    }
+    /* Desktop: mesma altura nova do carrossel de molhos (880 em vez de 779), com um 6º BRAVICO no fundo */
+    .mar__col svg:nth-child(6) { display: none; }
+    @media (min-width: 861px) {
+      .mar__frame { aspect-ratio: 1235 / 880; }
+      .mar__col svg:nth-child(6) { display: block; top: 61.86cqw; }
+      .mar__stage { inset: 4.09cqw 0 -4.09cqw; }
+      .mar__hl { top: 33.89cqw; }
+      .mar__info { top: 47.69cqw; }
+    }
+
+    /* Carrosséis: arrastar com o mouse */
+    @media (hover: hover) {
+      .line, .mar { cursor: grab; }
+      .line.is-dragging, .mar.is-dragging { cursor: grabbing; }
+    }
+    .line__bottle, .mar__bottle { transition: translate .35s ease-out; }
+    .is-dragging .line__bottle, .is-dragging .mar__bottle { transition: none; }
+
+    /* ---------- Desktop: a sessão 3 sobe por cima da 2, e a 9 por cima da 8 ----------
+       A de baixo rola até o fim e então fica presa (--pilha-h, a altura dela, vem do script). */
+    @media (min-width: 601px) {
+      .pilha > section:first-child { position: sticky; top: min(0px, calc(100svh - var(--pilha-h, 100svh))); }
+      .pilha > section:last-child { box-shadow: 0 -18px 48px rgba(0, 0, 0, .45); }
+    }
+
+    /* ==================== CELULAR (até 600px) ====================
+       Segue os prints da pasta "mobile". Fica por último para valer sobre os blocos acima. */
+    .nav__toggle, .only-mobile { display: none; }
+    .celebrate__stage { display: contents; }
+
+    @media (max-width: 600px) {
+      .only-mobile { display: inline; }
+
+      /* ---------- hero ---------- */
+      .hero { min-height: calc(max(100svh, 215vw) - 76px); } /* -76px: menos vazio antes da seção 2 */
+      .hero__bg {
+        top: -42px; height: calc(100% + 76px); min-height: 0; aspect-ratio: auto; /* foto um pouco acima, acompanhando o texto */
+        -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
+                mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
+      }
+      .hero::after { display: none; }
+      .hero::before { background:
+        linear-gradient(to bottom, rgba(26, 13, 13, .5) 0%, rgba(26, 13, 13, .22) 12%, rgba(26, 13, 13, 0) 24%),
+        linear-gradient(to top, var(--dark) 0%, rgba(26, 13, 13, .55) 14%, rgba(26, 13, 13, .25) 30%, rgba(26, 13, 13, 0) 42%); }
+
+      .nav { position: absolute; inset: 0 0 auto; z-index: 50; max-height: none; padding: 18px 20px; justify-content: flex-end; }
+      .nav__links, .nav__actions { display: none; }
+      .nav__toggle {
+        display: flex; flex-direction: column; justify-content: center; gap: 5px;
+        width: 48px; height: 44px; padding: 0 5px;
+        background: none; border: 0; cursor: pointer;
+      }
+      .nav__toggle span { display: block; height: 3px; background: var(--cream); transition: transform .25s, opacity .2s; }
+      .nav.is-open {
+        position: fixed; inset: 0; flex-direction: column; justify-content: center; align-items: center; gap: 36px;
+        background: rgba(26, 13, 13, .96);
+      }
+      .nav.is-open .nav__toggle { position: absolute; top: 18px; right: 20px; }
+      .nav.is-open .nav__toggle span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+      .nav.is-open .nav__toggle span:nth-child(2) { opacity: 0; }
+      .nav.is-open .nav__toggle span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+      .nav.is-open .nav__links { display: flex; flex-direction: column; gap: 26px; font-size: 20px; }
+      .nav.is-open .nav__actions { display: flex; flex-direction: column; align-items: center; }
+      .nav.is-open .nav__actions .btn--ghost { display: inline-flex; }
+      html.menu-aberto, html.menu-aberto body { overflow: hidden; }
+
+      .hero__content { flex: 1; padding: 68px 16px 32px; }
+      .hero__content .badge { margin-bottom: auto; padding: 7px 16px; gap: 8px; font-size: clamp(8.5px, 2.45vw, 12px); white-space: nowrap; }
+      .hero__title { font-size: clamp(19px, 6.2vw, 36px); line-height: 1.08; }
+      .hero__text { max-width: 300px; margin-top: 10px; font-size: 13px; font-weight: 400; text-shadow: 0 1px 8px rgba(0, 0, 0, .7); }
+      .hero__ctas { flex-direction: column; align-items: center; gap: 11px; margin-top: 22px; }
+      .hero__ctas .btn { height: 46px; }
+      .hero__ctas .btn__icon { width: 32px; height: 32px; }
+
+      /* ---------- conta pra gente: etiqueta, foto e cartão, um embaixo do outro ---------- */
+      /* a seção fica presa e a dos molhos sobe por cima dela (--pilha-h vem do script) */
+      .crunch { position: sticky; top: min(0px, calc(100svh - var(--pilha-h, 100svh))); padding: 20px 16px 28px; background: linear-gradient(to bottom, var(--dark) 0%, #4d0b10 22%, #7d1019 70%, #8e1520 100%); }
+      .line { box-shadow: 0 -14px 34px rgba(0, 0, 0, .45); }
+      .crunch__inner { display: grid; grid-template-columns: minmax(0, 1fr); }
+      .crunch__content { display: contents; }
+      .crunch__content > * { position: relative; z-index: 1; margin-left: 30px; margin-right: 30px; }
+      .crunch .badge { grid-row: 1; justify-self: start; margin: 0 0 18px; font-size: 12px; padding: 10px 28px; }
+      .crunch__photo { grid-row: 2; aspect-ratio: 345 / 272; border-radius: 46px; object-position: center; box-shadow: none; }
+      .crunch__shade {
+        grid-row: 3 / 6; grid-column: 1; position: static; width: auto; margin-top: 16px;
+        border-radius: 22px; background: rgba(60, 4, 10, .38); box-shadow: 0 18px 40px rgba(50, 0, 5, .35);
+      }
+      .crunch__title { grid-row: 3; grid-column: 1; margin-top: 56px; font-size: clamp(20px, 7vw, 38px); }
+      .crunch__title br:last-of-type { display: none; }
+      .vote { grid-row: 4; grid-column: 1; gap: 13px; margin-top: 14px; }
+      .vote__btn { width: 100%; height: 49px; }
+      .vote__thanks { grid-row: 5; grid-column: 1; margin-top: 14px; margin-bottom: 24px; min-height: 1.5em; text-align: center; }
+
+      /* ---------- molhos: medidas do print (385px de largura, 1cqw = 3,85px) ---------- */
+      .line__frame { display: block; min-height: 0; padding: 155cqw 0 60px; } /* sem padding lateral: ele mudaria o cqw */
+      .line__panel { padding: 0 16px; }
+      .line__words { display: block; inset: 9cqw 0 -9cqw; } /* 9cqw = respiro da frase do topo */
+      .line__words svg { position: absolute; left: 0; width: 96cqw; height: 16.1cqw; }
+      .line__words svg:nth-child(1) { top: 7cqw; }
+      .line__words svg:nth-child(2) { top: 35.8cqw; }
+      .line__words svg:nth-child(3) { top: 64.4cqw; }
+      .line__words svg:nth-child(4) { top: 94.8cqw; }
+      .line__words svg:nth-child(5) { top: 126cqw; }
+      .line__eyebrow { top: 6.4cqw; font-size: clamp(8px, 2.2cqw, 12px); }
+      .line__head { position: absolute; inset: 9cqw 0 -9cqw; display: block; max-width: none; width: auto; aspect-ratio: auto; }
+      .line__star { left: -19.5cqw; top: 75.3cqw; width: 72.7cqw; height: 62.3cqw; }
+      .line__title { position: absolute; left: 20cqw; top: 105cqw; transform: translate(-50%, -50%); width: 40cqw; font-size: 3.75cqw; line-height: 1.22; }
+      .line__stage { position: absolute; inset: 9cqw 0 -9cqw; max-width: none; width: auto; height: auto; max-height: none; }
+      /* colher deitada, entrando pela esquerda */
+      .line__spoon {
+        left: calc(50.3cqw - var(--sw) * .71); top: 29.6cqw;
+        width: calc(var(--sw) * 1.42); height: auto;
+        transform-origin: 50% 0; transform: rotate(90deg);
+        filter: drop-shadow(2.4cqw 0 3cqw rgba(0, 0, 0, .35));
+      }
+      .line__bottle { left: 25.9cqw; top: 28cqw; width: 82cqw; height: auto; }
+      .line__bottle .bottle-float, .line__bottle .bottle-slide { height: auto; }
+      .line__bottle .bottle-slide img { width: 100%; height: auto; }
+      .line__info { min-height: 198px; } /* cabe o texto mais longo: a seção não muda de altura na troca */
+      .line__name { font-size: clamp(19px, 5.9cqw, 32px); }
+      .line__desc { margin-top: 6px; }
+      .line__tags { margin-top: 12px; gap: 6px; }
+      .line__tags li { padding: 4px 11px; }
+      .line__count { top: auto; bottom: 22px; right: 18px; transform: none; }
+
+      /* ---------- contato: caixa do formulário de ponta a ponta ---------- */
+      .contact { padding: 420px 0 0; }
+      .contact__card { border-radius: 22px 22px 0 0; border-width: 1px 0 0; padding: 32px 20px 36px; box-shadow: none; }
+
+      /* ---------- carrosséis sem setas: troca deslizando o dedo ou sozinho ---------- */
+      .mar__frame { padding-bottom: 44px; }
+
+      /* ---------- garrafa flutuando ---------- */
+      .showcase { aspect-ratio: 385 / 730; }
+      .showcase__bottle { left: -25.5%; top: 19.7%; width: 134.7%; }
+
+      /* ---------- celebração: a foto fica presa na tela e aparece inteira primeiro;
+         depois os cartões surgem de baixo, um por vez, e sobem até sair por cima ---------- */
+      .celebrate { overflow: visible; background: #1a0000; }
+      .celebrate__inner { display: flex; flex-direction: column; gap: 0; max-width: none; padding: 0; aspect-ratio: auto; }
+      .celebrate__inner::after { content: ""; flex: none; height: 60svh; } /* o último também sobe antes de a seção sair */
+      .celebrate__stage { display: block; position: sticky; top: 0; flex: none; height: 100vh; margin-bottom: -100vh; overflow: hidden; }
+      .celebrate__bg { opacity: 1; object-position: center top; }
+      .celebrate__title { position: absolute; top: 6svh; left: 0; width: 100%; margin: 0; padding: 0 12px; font-size: clamp(18px, 5.7vw, 34px); }
+      .step {
+        flex: none;
+        margin: 50svh 16px 0;   /* distância entre um cartão e o próximo */
+        padding: 16px 16px 20px;
+        background: rgba(50, 0, 4, .2);
+        backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+      }
+      .step--1 { margin-top: 112vh; } /* tela cheia só com a foto + uma pausa curta */
+      .step__num { margin-bottom: 16px; }
+      .step__title, .step__text { text-shadow: 0 1px 6px rgba(0, 0, 0, .65); }
+      .step__text { color: #fff; }
+    }
+    @media (max-width: 350px) {
+      .line__info { min-height: 214px; }
+    }
+
+    /* ==================== TELA DE CARREGAMENTO ==================== */
+    .loader { display: none; }
+    .carregando { overflow: hidden; }
+    .carregando .loader, .loader.is-saindo {
+      position: fixed; inset: 0; z-index: 1000;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+      background: radial-gradient(circle at 50% 45%, #7d1019 0%, #3a0a0d 45%, var(--dark) 100%);
+    }
+    .loader.is-saindo { opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+    .loader__logo { width: 170px; height: auto; aspect-ratio: 480 / 286; animation: loader-pulsa 1.6s ease-in-out infinite; }
+    .loader__barra { width: 170px; height: 4px; border-radius: 4px; background: rgba(253, 243, 220, .18); overflow: hidden; }
+    .loader__barra span { display: block; height: 100%; border-radius: 4px; background: var(--cream); transform: scaleX(.06); transform-origin: left; transition: transform .3s ease; }
+    @keyframes loader-pulsa { 50% { transform: scale(1.05); } }
+    @media (prefers-reduced-motion: reduce) { .loader__logo { animation: none; } }
+  </style>
+  <script>
+    /* Tela de carregamento: some quando o começo do site está pronto (ver o fim da página) ou em 6s, o que vier antes */
+    document.documentElement.classList.add('carregando');
+    window.fecharLoader = () => {
+      const h = document.documentElement, l = document.querySelector('.loader');
+      if (!h.classList.contains('carregando')) return;
+      if (l) { l.classList.add('is-saindo'); setTimeout(() => l.remove(), 600); }
+      h.classList.remove('carregando');
+    };
+    setTimeout(fecharLoader, 6000);
+  </script>
+  <script>
+    /* O site sempre abre na hero: ao recarregar, não volta para a posição antiga nem para o #link clicado antes.
+       (um link com #sessão aberto de fora continua funcionando) */
+    (() => {
+      history.scrollRestoration = 'manual';
+      const limpar = () => { if (location.hash) history.replaceState(history.state, '', location.pathname + location.search); };
+      const nav = performance.getEntriesByType('navigation')[0];
+      if (nav && nav.type !== 'navigate') limpar();
+      addEventListener('hashchange', limpar);
+    })();
+  </script>
+</head>
+<body>
+
+  <div class="loader" role="status" aria-label="Carregando" data-lenis-prevent>
+    <img class="loader__logo" src="assets/logo-bravico.webp" alt="" />
+    <div class="loader__barra"><span></span></div>
+  </div>
+
+  <section class="hero">
+    <picture>
+      <source media="(max-width: 600px)" srcset="assets/sessoes/hero-mobile.webp" />
+      <img class="hero__bg" src="assets/sessoes/hero.webp" alt="" fetchpriority="high" />
+    </picture>
+    <header class="nav">
+      <button class="nav__toggle" type="button" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      <ul class="nav__links">
+        <li><a href="#about">Sobre nós</a></li>
+        <li><a href="#how-to-eat">Como usar</a></li>
+        <li><a href="#coming-soon">Em breve</a></li>
+      </ul>
+      <div class="nav__actions">
+        <a href="#find" class="btn btn--ghost">Encontre seu Bravico</a>
+        <a href="#contact" class="btn btn--cream">
+          Fale conosco <span class="btn__icon">&rarr;</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="hero__content">
+      <span class="badge"><span class="badge__icon">&#9832;</span> Raiz baiana. Sabor marcante. Ardência de verdade.</span>
+      <h1 class="hero__title">Eleve cada mordida<br />com o sabor da Bahia</h1>
+      <p class="hero__text">
+        Do dia a dia aos seus pratos favoritos, Bravico dá aquele toque
+        vibrante que transforma cada refeição em uma celebração.
+      </p>
+      <div class="hero__ctas">
+        <a href="#contact" class="btn btn--red">
+          Fale conosco <span class="btn__icon">&rarr;</span>
+        </a>
+        <a href="#about" class="btn btn--outline">
+          Saiba mais <span class="btn__icon">&darr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="pilha" id="about">
+  <section class="crunch">
+    <div class="crunch__inner">
+      <img class="crunch__photo" src="assets/sessoes/sabor.webp" alt="Chef sorrindo enquanto tempera a carne com Bravico" />
+      <div class="crunch__shade"></div>
+
+      <div class="crunch__content">
+        <span class="badge"><span class="badge__icon">&#9832;</span> Conta pra gente</span>
+        <h2 class="crunch__title">E aí...<br />curtiu o <br />sabor?</h2>
+
+        <div class="vote" role="group" aria-label="Curtiu o sabor?">
+          <button class="vote__btn" type="button">&#128077; Amei</button>
+          <button class="vote__btn" type="button">&#128076; Muito bom</button>
+          <button class="vote__btn" type="button">&#128078; Não é pra mim</button>
+        </div>
+        <p class="vote__thanks" aria-live="polite">Valeu por contar pra gente!</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="line" id="molhos" aria-roledescription="carrossel" aria-label="Linha Bravico Molhos">
+    <div class="line__frame">
+    <div class="line__words" aria-hidden="true">
+      <svg viewBox="0 0 629 107" preserveAspectRatio="none"><text x="-5" y="101.5" textLength="634" lengthAdjust="spacingAndGlyphs">BRAVICO</text></svg><svg viewBox="0 0 629 107" preserveAspectRatio="none"><text x="-5" y="101.5" textLength="634" lengthAdjust="spacingAndGlyphs">BRAVICO</text></svg><svg viewBox="0 0 629 107" preserveAspectRatio="none"><text x="-5" y="101.5" textLength="634" lengthAdjust="spacingAndGlyphs">BRAVICO</text></svg><svg viewBox="0 0 629 107" preserveAspectRatio="none"><text x="-5" y="101.5" textLength="634" lengthAdjust="spacingAndGlyphs">BRAVICO</text></svg><svg viewBox="0 0 629 107" preserveAspectRatio="none"><text x="-5" y="101.5" textLength="634" lengthAdjust="spacingAndGlyphs">BRAVICO</text></svg><svg viewBox="0 0 629 107" preserveAspectRatio="none"><text x="-5" y="101.5" textLength="634" lengthAdjust="spacingAndGlyphs">BRAVICO</text></svg>
+    </div>
+    <p class="line__eyebrow">CONHEÇA A LINHA BRAVICO MOLHOS</p>
+    <p class="line__count" aria-live="polite"><span class="line__current">01</span> <small>/</small> <span class="line__total">05</span></p>
+
+    <div class="line__head">
+      <div class="line__star" aria-hidden="true"></div>
+      <h2 class="line__title"></h2>
+    </div>
+
+    <div class="line__stage"></div>
+
+    <div class="line__panel">
+      <div class="line__info">
+        <h3 class="line__name"></h3>
+        <p class="line__meta"><span class="line__kind"></span><span class="line__heat" aria-hidden="true"></span><span class="line__level"></span></p>
+        <p class="line__desc"></p>
+        <ul class="line__tags"></ul>
+      </div>
+    </div>
+
+    </div>
+  </section>
+  </div>
+
+  <section class="contact" id="contact">
+    <div class="contact__card">
+      <span class="badge"><span class="badge__icon">&#9832;</span> Sabor marcante. Ardência real.</span>
+      <h2 class="contact__title">Quer mais?<br />Bora falar de pimenta.</h2>
+      <p class="contact__sub">Adoramos ouvir você.</p>
+
+      <form class="contact__form">
+        <input class="field" type="text" name="name" placeholder="Nome" required />
+        <input class="field" type="email" name="email" placeholder="E-mail" required />
+        <textarea class="field" name="message" placeholder="Mensagem" required></textarea>
+        <button class="btn btn--red" type="submit">
+          Fale com a gente <span class="btn__icon">&rarr;</span>
+        </button>
+      </form>
+      <p class="contact__thanks" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="showcase" aria-label="Bravico Molho de Pimenta Vulcão">
+    <picture>
+      <source media="(max-width: 600px)" srcset="assets/sessoes/vulcao-pimentas-mobile.webp" />
+      <img class="showcase__layer showcase__peppers" src="assets/sessoes/vulcao-pimentas.webp" alt="" loading="lazy" />
+    </picture>
+    <img class="showcase__layer showcase__bottle" src="assets/sessoes/vulcao-garrafa.webp" alt="Garrafa Bravico Molho de Pimenta Vulcão" loading="lazy" />
+  </section>
+
+  <section class="eat" id="how-to-eat">
+    <span class="badge"><span class="badge__icon">&#9832;</span> Raiz baiana. Sabor marcante. Ardência de verdade.</span>
+    <h2 class="eat__title">Como usar?<br />Do jeito que você quiser</h2>
+    <p class="eat__sub">Regue. Mergulhe. Misture. Ou coma direto do frasco &mdash; a gente não julga.</p>
+
+    <div class="eat__grid">
+      <figure class="eat__card eat__card--wide">
+        <img src="assets/sessoes/como-usar-1.webp" alt="Molho Bravico Vulcão sendo servido sobre hambúrgueres" loading="lazy" />
+      </figure>
+      <figure class="eat__card eat__card--tall">
+        <img src="assets/sessoes/como-usar-2.webp" alt="Molho Bravico sobre carne fatiada" loading="lazy" />
+      </figure>
+      <figure class="eat__card eat__card--tall">
+        <img src="assets/sessoes/como-usar-3.webp" alt="Garrafa Bravico Caseirinho da Fazenda na mesa" loading="lazy" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="origin" id="origin">
+    <img class="origin__bg" src="assets/sessoes/origem.webp" alt="Garrafa Bravico Tempero Líquido Páprica Defumada com pimentões e páprica" loading="lazy" />
+
+    <div class="origin__head">
+      <span class="badge">
+        <!-- bandeira da Bahia -->
+        <svg class="flag" viewBox="0 0 22 22" aria-hidden="true">
+          <defs><clipPath id="flag-clip"><circle cx="11" cy="11" r="11" /></clipPath></defs>
+          <g clip-path="url(#flag-clip)">
+            <rect width="22" height="22" fill="#fff" />
+            <rect y="5.5" width="22" height="5.5" fill="#d1232a" />
+            <rect y="16.5" width="22" height="5.5" fill="#d1232a" />
+            <rect width="11" height="11" fill="#1f3f99" />
+            <polygon points="5.5,2.2 8.6,8.8 2.4,8.8" fill="#fff" />
+          </g>
+        </svg>
+        O espírito da Bahia
+      </span>
+      <h2 class="origin__title">Feito na Bahia.<br />Definido pelo sabor.</h2>
+      <p class="origin__sub">Produção artesanal. Tudo natural. Muito sabor.</p>
+    </div>
+
+    <div class="origin__cards">
+      <article class="feature feature--a">
+        <svg class="feature__icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 27s-6-3.8-6-8a3.4 3.4 0 0 1 6-2.2A3.4 3.4 0 0 1 26 19c0 4.2-6 8-6 8z" />
+          <path d="M20 4v4M20 32v4M4 20h4M32 20h4M8.7 8.7l2.8 2.8M28.5 28.5l2.8 2.8M8.7 31.3l2.8-2.8M28.5 11.5l2.8-2.8" />
+        </svg>
+        <h3 class="feature__title">Feito de forma <span>artesanal</span></h3>
+        <p class="feature__text">Produzido em pequenos lotes com pimentas selecionadas à mão, para preservar seu sabor único e ardente.</p>
+      </article>
+
+      <article class="feature feature--b">
+        <svg class="feature__icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 10c-8 0-13 5-13 12s5.5 13 13 13 13-6 13-13-5-12-13-12z" />
+          <path d="M20 10c0-3 1.5-5 4-6M15 8.5c1.5 1.2 3 1.5 5 1.5s3.5-.3 5-1.5" />
+        </svg>
+        <h3 class="feature__title">Tudo <span>natural</span></h3>
+        <p class="feature__text">Nada artificial. Nada de atalhos. Só sabor puro e de verdade em cada mordida.</p>
+      </article>
+    </div>
+  </section>
+
+  <div class="pilha">
+  <section class="celebrate">
+    <div class="celebrate__inner">
+      <div class="celebrate__stage">
+        <picture>
+          <source media="(max-width: 600px)" srcset="assets/sessoes/celebracao-mobile.webp" />
+          <img class="celebrate__bg" src="assets/sessoes/celebracao.webp" alt="Colher derramando molho Bravico Páprica Defumada no pote" loading="lazy" />
+        </picture>
+        <h2 class="celebrate__title">Mais que um tempero. <br class="only-mobile" />É uma celebração.</h2>
+      </div>
+
+      <article class="step step--1">
+        <span class="step__num">1</span>
+        <h3 class="step__title">Mais que um molho de pimenta</h3>
+        <p class="step__text">Bravico não é só um molho de pimenta, é uma celebração do sabor, da alegria e do jeito baiano de viver. Cada frasco carrega a essência da Bahia: vibrante, marcante e cheia de personalidade.</p>
+      </article>
+
+      <article class="step step--2">
+        <span class="step__num">2</span>
+        <h3 class="step__title">O significado de Bravico</h3>
+        <p class="step__text">É sobre aproveitar o momento, reunir as pessoas e levar alegria a cada mordida.</p>
+      </article>
+
+      <article class="step step--3">
+        <span class="step__num">3</span>
+        <h3 class="step__title">Feito com amor</h3>
+        <p class="step__text">Feito à mão em pequenos lotes, inspirado nas ruas e feiras da Bahia. Cada mistura de pimenta, alho e temperos captura a autenticidade da cozinha baiana: viva, aromática e inesquecível.</p>
+      </article>
+
+      <article class="step step--4">
+        <span class="step__num">4</span>
+        <h3 class="step__title">Nosso lema</h3>
+        <p class="step__text">Feito na Bahia. Apreciado em todo lugar. Um sabor marcante de alegria, criado para o mundo.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="mar" id="temperos" aria-roledescription="carrossel" aria-label="Linha Bravico Marinada">
+    <div class="mar__frame">
+      <div class="mar__words" aria-hidden="true">
+        <div class="mar__col mar__col--l"><svg viewBox="0 0 629 107" preserveAspectRatio="none"><text x="-5" y="101.5" font-size="134" textLength="634" lengthAdjust="spacingAndGlyphs">BRAVICO</text></svg><svg viewBox="0 0 629 107" preserveAspectRatio="none"><text x="-5" y="101.5" font-size="134" textLength="634" lengthAdjust="spacingAndGlyphs">BRAVICO</text></svg><svg viewBox="0 0 629 107" preserveAspectRatio="none"><text x="-5" y="101.5" font-size="134" textLength="634" lengthAdjust="spacingAndGlyphs">BRAVICO</text></svg><svg viewBox="0 0 629 107" preserveAspectRatio="none"><text x="-5" y="101.5" font-size="134" textLength="634" lengthAdjust="spacingAndGlyphs">BRAVICO</text></svg><svg viewBox="0 0 629 107" preserveAspectRatio="none"><text x="-5" y="101.5" font-size="134" textLength="634" lengthAdjust="spacingAndGlyphs">BRAVICO</text></svg><svg viewBox="0 0 629 107" preserveAspectRatio="none"><text x="-5" y="101.5" font-size="134" textLength="634" lengthAdjust="spacingAndGlyphs">BRAVICO</text></svg></div>
+        <div class="mar__col mar__col--r"><svg viewBox="0 0 629 107" preserveAspectRatio="none"><text x="-5" y="101.5" font-size="134" textLength="634" lengthAdjust="spacingAndGlyphs">BRAVICO</text></svg><svg viewBox="0 0 629 107" preserveAspectRatio="none"><text x="-5" y="101.5" font-size="134" textLength="634" lengthAdjust="spacingAndGlyphs">BRAVICO</text></svg><svg viewBox="0 0 629 107" preserveAspectRatio="none"><text x="-5" y="101.5" font-size="134" textLength="634" lengthAdjust="spacingAndGlyphs">BRAVICO</text></svg><svg viewBox="0 0 629 107" preserveAspectRatio="none"><text x="-5" y="101.5" font-size="134" textLength="634" lengthAdjust="spacingAndGlyphs">BRAVICO</text></svg><svg viewBox="0 0 629 107" preserveAspectRatio="none"><text x="-5" y="101.5" font-size="134" textLength="634" lengthAdjust="spacingAndGlyphs">BRAVICO</text></svg><svg viewBox="0 0 629 107" preserveAspectRatio="none"><text x="-5" y="101.5" font-size="134" textLength="634" lengthAdjust="spacingAndGlyphs">BRAVICO</text></svg></div>
+      </div>
+      <p class="mar__eyebrow">CONHEÇA A LINHA BRAVICO MARINADA</p>
+      <p class="mar__count" aria-live="polite"><span class="mar__current">01</span> <small>/</small> <span class="mar__total">04</span></p>
+
+      <h2 class="mar__hl mar__hl--l"></h2>
+      <div class="mar__stage"></div>
+      <p class="mar__hl mar__hl--r"></p>
+
+      <div class="mar__info">
+        <h3 class="mar__name"></h3>
+        <p class="mar__kind"></p>
+        <p class="mar__desc"></p>
+        <ul class="mar__tags"></ul>
+      </div>
+
+    </div>
+  </section>
+  </div>
+
+  <footer class="footer">
+    <div class="footer__top">
+      <div class="footer__card">
+        <img src="assets/sessoes/rodape.webp" alt="Mão segurando o molho Bravico Verde da Horta" loading="lazy" />
+        <div class="footer__card-content">
+          <span class="badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12h18a9 9 0 0 1-18 0z" />
+              <path d="M9 8c0-1.5 1-2 1-3.5M13 8c0-1.5 1-2 1-3.5" />
+            </svg>
+            Pronto para mais sabor?
+          </span>
+          <h2 class="footer__title">Encontre seu Bravico.<br />Acenda cada mordida.</h2>
+          <a href="#contact" class="btn btn--black">Fale conosco <span class="btn__icon">&rarr;</span></a>
+        </div>
+      </div>
+
+      <nav class="footer__nav" aria-label="Rodapé">
+        <img class="footer__logo" src="assets/logo-bravico.webp" alt="Bravico" loading="lazy" />
+
+        <div class="footer__group">
+          <h3 class="footer__heading">Para você</h3>
+          <ul class="footer__links">
+            <li><a href="#origin">Sobre nós</a></li>
+            <li><a href="#how-to-eat">Como usar</a></li>
+            <li><a href="#coming-soon">Em breve</a></li>
+            <li><a href="#find">Encontre seu Bravico</a></li>
+            <li><a href="#faqs">Perguntas frequentes</a></li>
+            <li><a href="#last-chance">Última chance</a></li>
+          </ul>
+        </div>
+
+        <div class="footer__group">
+          <h3 class="footer__heading">Suporte</h3>
+          <ul class="footer__links">
+            <li><a href="#terms">Termos de uso</a></li>
+            <li><a href="#contact">Fale com a gente</a></li>
+          </ul>
+        </div>
+
+        <div class="footer__group">
+          <h3 class="footer__heading">Redes sociais</h3>
+          <ul class="footer__links">
+            <li><a href="#" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="#" target="_blank" rel="noopener">X</a></li>
+            <li><a href="#" target="_blank" rel="noopener">YouTube</a></li>
+            <li><a href="#" target="_blank" rel="noopener">LinkedIn</a></li>
+          </ul>
+        </div>
+
+        <div class="footer__group">
+          <h3 class="footer__heading">Faça parte</h3>
+          <a href="#contact" class="btn footer__cta">Fale conosco <span class="btn__icon">&rarr;</span></a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="footer__brand" aria-hidden="true">BRAVICO</div>
+  </footer>
+
+  <!-- Scroll suave (Lenis) -->
+  <script src="https://unpkg.com/lenis@1.3.27/dist/lenis.min.js"></script>
+  <script>
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      window.lenis = new Lenis({
+        lerp: 0.07,          // quanto menor, mais lento e macio
+        wheelMultiplier: 0.9,
+        smoothWheel: true,
+        anchors: true,       // links do menu (#contato etc.) também rolam suave
+        autoRaf: true
+      });
+    }
+  </script>
+  <script>
+    /* Altura da seção de baixo de cada pilha, para ela só prender depois de aparecer inteira */
+    document.querySelectorAll('.pilha > section:first-child').forEach(el => {
+      new ResizeObserver(() => el.style.setProperty('--pilha-h', el.offsetHeight + 'px')).observe(el);
+    });
+    /* Menu do celular */
+    (() => {
+      const nav = document.querySelector('.nav'), btn = nav.querySelector('.nav__toggle');
+      const set = open => {
+        nav.classList.toggle('is-open', open);
+        document.documentElement.classList.toggle('menu-aberto', open);
+        btn.setAttribute('aria-expanded', open);
+        btn.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+      };
+      btn.addEventListener('click', () => set(!nav.classList.contains('is-open')));
+      nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => set(false)));
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+      window.matchMedia('(max-width: 600px)').addEventListener('change', () => set(false));
+    })();
+    document.querySelectorAll('.vote__btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.vote__btn').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        document.querySelector('.vote__thanks').classList.add('is-visible');
+      });
+    });
+    document.querySelector('.contact__form').addEventListener('submit', e => {
+      e.preventDefault();
+      e.target.reset();
+      document.querySelector('.contact__thanks').textContent = "Obrigado! Em breve entraremos em contato.";
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script>
+    /* Imagens dos outros sabores: baixa só depois que a página terminou de carregar */
+    const depoisDeCarregar = f => document.readyState === 'complete' ? f() : addEventListener('load', f, { once: true });
+
+    /* Controles dos dois carrosséis: arrastar com o mouse, clicar no lado esquerdo/direito e setas do teclado.
+       (o deslizar do dedo fica em cada carrossel) */
+    function controlesCarrossel({ root, bottle, nav, start, stop, naTela }) {
+      let down = null;
+      const soltar = () => {
+        down = null;
+        root.classList.remove('is-dragging');
+        bottle.style.translate = '';
+        start();
+      };
+      root.addEventListener('dragstart', e => e.preventDefault());
+      root.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        down = { x: e.clientX, y: e.clientY };
+        root.classList.add('is-dragging');
+        stop();
+      });
+      window.addEventListener('pointermove', e => {
+        if (down) bottle.style.translate = (e.clientX - down.x) * .35 + 'px 0'; // a garrafa acompanha o mouse
+      });
+      window.addEventListener('pointerup', e => {
+        if (!down || e.pointerType !== 'mouse' || e.button !== 0) return;
+        const dx = e.clientX - down.x, dy = e.clientY - down.y;
+        soltar();
+        if (Math.abs(dx) > 45) nav(dx < 0 ? 1 : -1);
+        else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
+          const b = root.getBoundingClientRect();
+          nav(e.clientX < b.left + b.width / 2 ? -1 : 1);
+        }
+      });
+      window.addEventListener('pointercancel', () => { if (down) soltar(); });
+      window.addEventListener('blur', () => { if (down) soltar(); });
+      // Setas do teclado: valem para a seção que está na tela, sem precisar clicar nela antes
+      document.addEventListener('keydown', e => {
+        if (!naTela() || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+        if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+        if (e.key === 'ArrowRight') nav(1);
+        if (e.key === 'ArrowLeft') nav(-1);
+      });
+    }
+
+    /* ---------- Carrossel da linha de molhos ---------- */
+    (() => {
+      const root = document.querySelector('.line');
+      if (!root) return;
+      const A = 'assets/molhos/';
+      const slides = [
+        { name: 'Malagueta do Sertão', title: 'A bravura<br>da malagueta<br>baiana!', kind: 'Molho Apimentado · 200 ml', heat: 3, level: 'Extra forte',
+          desc: 'Vermelho vivo, sabor marcante e ardência agressiva: o perfil clássico da malagueta.',
+          tags: ['Moqueca', 'Acarajé', 'Vatapá', 'Caldos e mocotó'],
+          star: 'malagueta-estrela.webp', bottle: 'malagueta-garrafa.webp', spoon: 'malagueta-colher.webp', sp: [11.18, 22.27, 17.81],
+          c: { bg: '#62110e', word: '#a6181c', star: '#d00f16', title: '#e3e1a9', text: '#e3e1a9' } },
+        { name: 'Caseirinho da Fazenda', title: 'O sabor<br>de casa em<br>cada gota!', kind: 'Molho Apimentado · 200 ml', heat: 1, level: 'Suave',
+          desc: 'Alaranjado, tradicional e leve. Tempera o dia a dia sem roubar a cena dos outros ingredientes.',
+          tags: ['Pratos caseiros', 'Salgados', 'Refeições do dia a dia'],
+          star: 'caseirinho-estrela.webp', bottle: 'caseirinho-garrafa.webp', spoon: 'caseirinho-colher.webp', sp: [11.34, 22.27, 17.48],
+          c: { bg: '#e5660d', word: '#e8983a', star: '#fb7c01', title: '#702b00', text: '#702b00' } },
+        { name: 'Verde da Horta', title: 'Frescor<br>que picância<br>na medida<br>certa!', kind: 'Molho Apimentado · 200 ml', heat: 2, level: 'Média-alta',
+          desc: 'Verde intenso, feito com ervas e sementes naturais. Fresco no início, picante no final.',
+          tags: ['Grelhados', 'Petiscos', 'Saladas', 'Peixes e aves'],
+          star: 'verde-da-horta-estrela.webp', bottle: 'verde-da-horta-garrafa.webp', spoon: 'verde-da-horta-colher.webp', sp: [10.75, 22.76, 18.59],
+          c: { bg: '#0a3a1f', word: '#0f7338', star: '#14a44b', title: '#1d2a1e', text: '#e3e1a9', name: '#e3e1a9' } },
+        { name: 'Doce e Fogo', title: 'Primeiro o<br>doce, depois<br>o fogo!', kind: 'Molho Apimentado · 200 ml', heat: 2, level: 'Alta',
+          desc: 'Um leve dulçor abre caminho para uma ardência que chega com tudo.',
+          tags: ['Carnes', 'Feijão', 'Lanches'],
+          star: 'doce-e-fogo-estrela.webp', bottle: 'doce-e-fogo-garrafa.webp', spoon: 'doce-e-fogo-colher.webp', sp: [8.64, 22.02, 20.82],
+          c: { bg: '#bd2b01', word: '#e14f25', star: '#f1611b', title: '#feb437', text: '#fdf3dc', name: '#f3e3b0' } },
+        { name: 'Vulcão', title: 'Pra quem<br>aguenta<br>a erupção!', kind: 'Molho Apimentado · 200 ml', heat: 3, level: 'Extra forte',
+          desc: 'Vermelho intenso, denso e extremamente ardido. Feito para quem ama pimenta de verdade.',
+          tags: ['Carnes vermelhas', 'Feijoada', 'Pratos robustos'],
+          star: 'vulcao-estrela.webp', bottle: 'vulcao-garrafa.webp', spoon: 'vulcao-colher.webp', sp: [11.34, 22.27, 17.48],
+          c: { bg: '#f58300', word: '#f9a826', star: '#ffb53d', title: '#f65b01', text: '#fdf3dc', name: '#e3e1a9' } }
+      ];
+
+      const $ = s => root.querySelector(s);
+      const stage = $('.line__stage'), star = $('.line__star');
+      const title = $('.line__title'), info = $('.line__info'), nameEl = $('.line__name');
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const drop = '<svg viewBox="0 0 10 12"><path d="M5 0C5 3 0 5.5 0 8.3A5 5 0 0 0 10 8.3C10 5.5 5 3 5 0Z"/></svg>';
+      const pad = n => String(n).padStart(2, '0');
+
+      const imgs = slides.map(s => {
+        const st = new Image(); st.src = A + s.star; st.alt = ''; st.draggable = false; star.appendChild(st);
+        return { star: st };
+      });
+
+      // Colher estática: duas <img> empilhadas na mesma posição, troca por crossfade junto com o fundo
+      const spoons = [0, 1].map(() => {
+        const sp = new Image(); sp.alt = ''; sp.className = 'line__spoon'; sp.draggable = false;
+        stage.appendChild(sp); return sp;
+      });
+      let spoonFront = 0, spoonIdx = -1;
+      depoisDeCarregar(() => slides.forEach(s => { new Image().src = A + s.spoon; }));
+      const placeSpoon = (img, i) => {
+        const [l, t, w] = slides[i].sp;
+        img.style.setProperty('--sl', l + 'cqw'); img.style.setProperty('--st', t + 'cqw'); img.style.setProperty('--sw', w + 'cqw');
+        img.src = A + slides[i].spoon;
+      };
+      const setSpoon = i => {
+        if (i === spoonIdx) return;
+        if (spoonIdx === -1) { placeSpoon(spoons[0], i); spoons[0].classList.add('is-active'); spoonIdx = i; return; }
+        const back = spoons[1 - spoonFront];
+        placeSpoon(back, i);
+        back.classList.add('is-active');
+        spoons[spoonFront].classList.remove('is-active');
+        spoonFront = 1 - spoonFront; spoonIdx = i;
+      };
+      $('.line__total').textContent = pad(slides.length);
+
+      // Garrafa única em camadas (cada camada recebe uma animação diferente)
+      const bottle = document.createElement('div');
+      bottle.className = 'line__bottle';
+      bottle.innerHTML =
+        '<div class="bottle-float"><div class="bottle-slide">' +
+        '<img draggable="false"></div></div>' +
+        '<div class="bottle-shadow-wrap" aria-hidden="true"><div class="bottle-shadow"></div></div>';
+      stage.appendChild(bottle);
+      const bFloat = bottle.querySelector('.bottle-float');
+      const bSlide = bottle.querySelector('.bottle-slide'), bImg = bSlide.querySelector('img');
+      const bShadowWrap = bottle.querySelector('.bottle-shadow-wrap'), bShadow = bottle.querySelector('.bottle-shadow');
+      const setBottle = i => {
+        bImg.src = A + slides[i].bottle; bImg.alt = 'Bravico ' + slides[i].name + ' 200 ml';
+      };
+      // Pré-carrega todas as garrafas para não piscar na troca
+      depoisDeCarregar(() => slides.forEach(s => { new Image().src = A + s.bottle; }));
+
+      let cur = 0;
+      const isAnimating = { current: false };
+
+      // GSAP é opcional: sem ele a troca de sabor continua funcionando (só sem animação)
+      const hasGsap = typeof gsap !== 'undefined';
+      if (!hasGsap) console.error('GSAP não carregou');
+
+      if (hasGsap) {
+        const mm = gsap.matchMedia();
+        mm.add('(prefers-reduced-motion: no-preference)', () => {
+          // Flutuação em loop + sombra sincronizada
+          gsap.fromTo(bFloat, { y: 0, rotation: -2 }, { y: -18, rotation: 2, duration: 3, ease: 'sine.inOut', repeat: -1, yoyo: true });
+          gsap.fromTo(bShadow, { scale: 1, opacity: .35 }, { scale: .85, opacity: .2, duration: 3, ease: 'sine.inOut', repeat: -1, yoyo: true });
+        });
+      }
+
+      // Troca da garrafa: d = 1 (próximo: sai pela esquerda, entra pela direita), d = -1 (anterior: inverso)
+      const swapBottle = (next, d) => new Promise(resolve => {
+        if (!hasGsap) { setBottle(next); resolve(); return; }
+        const tl = gsap.timeline({ onComplete: resolve });
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          tl.to(bSlide, { opacity: 0, duration: .3, ease: 'power1.out' })
+            .add(() => setBottle(next))
+            .to(bSlide, { opacity: 1, duration: .3, ease: 'power1.in' });
+          return;
+        }
+        tl.to(bSlide, { x: -d * 60 + 'vw', rotationY: -d * 35, rotation: -d * 12, scale: .8, filter: 'blur(6px)', opacity: 0, duration: .6, ease: 'power3.in' }, 0)
+          .to(bShadowWrap, { scale: 0, duration: .6, ease: 'power3.in' }, 0)
+          .add(() => setBottle(next))
+          .fromTo(bSlide,
+            { x: d * 60 + 'vw', rotationY: d * 35, rotation: d * 12, scale: .8, filter: 'blur(6px)', opacity: 0 },
+            { x: 0, rotationY: 0, rotation: 0, scale: 1, filter: 'blur(0px)', opacity: 1, duration: .9, ease: 'back.out(1.4)', immediateRender: false })
+          .to(bShadowWrap, { scale: 1, duration: .9, ease: 'back.out(1.4)' }, '<');
+      });
+
+      function paint(i) {
+        const s = slides[i], c = s.c;
+        root.style.setProperty('--bg', c.bg);
+        root.style.setProperty('--word', c.word);
+        root.style.setProperty('--star', c.star);
+        root.style.setProperty('--title', c.title);
+        root.style.setProperty('--text', c.text);
+        setSpoon(i);
+        imgs.forEach((o, k) => o.star.classList.toggle('is-on', k === i));
+        title.innerHTML = s.title;
+        nameEl.textContent = s.name;
+        nameEl.style.color = c.name || '';
+        $('.line__kind').textContent = s.kind;
+        $('.line__heat').innerHTML = [0, 1, 2].map(k => k < s.heat ? drop : drop.replace('<svg', '<svg class="off"')).join('');
+        $('.line__level').textContent = s.level;
+        $('.line__desc').textContent = s.desc;
+        $('.line__tags').innerHTML = s.tags.map(t => '<li>' + t + '</li>').join('');
+        $('.line__current').textContent = pad(i + 1);
+      }
+
+      function go(next, d) {
+        next = (next + slides.length) % slides.length;
+        if (isAnimating.current || next === cur) return;
+        isAnimating.current = true;
+        if (reduce) {
+          paint(next); cur = next;
+          swapBottle(next, d).then(() => { isAnimating.current = false; });
+          return;
+        }
+        // a colher troca em paint() (crossfade de .9s); espera ela terminar antes de liberar
+        const done = Promise.all([swapBottle(next, d), new Promise(r => setTimeout(r, 360 + 900))]);
+
+        star.animate([
+          { rotate: '0deg', scale: '1' }, { rotate: `${d * 14}deg`, scale: '.9' }, { rotate: '0deg', scale: '1' }
+        ], { duration: 1000, easing: 'ease-in-out' });
+
+        const txt = [title, info];
+        txt.forEach(el => el.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 14px' }],
+          { duration: 320, easing: 'ease-in', fill: 'forwards' }));
+        setTimeout(() => {
+          paint(next);
+          txt.forEach((el, k) => el.animate([{ opacity: 0, translate: '0 -14px' }, { opacity: 1, translate: '0 0' }],
+            { duration: 500, delay: k * 90, easing: 'ease-out', fill: 'forwards' }));
+        }, 360);
+
+        done.then(() => {
+          isAnimating.current = false;
+        });
+        cur = next;
+      }
+
+      // Autoplay de 5s: só conta depois que a seção chega na tela (pausa fora dela, com a aba oculta ou enquanto arrasta)
+      let timer = null, visible = false;
+      const stop = () => { clearInterval(timer); timer = null; };
+      const start = () => {
+        stop();
+        if (reduce || !visible || document.hidden) return;
+        timer = setInterval(() => go(cur + 1, 1), 5000);
+      };
+      const nav = d => { go(cur + d, d); start(); };
+
+      document.addEventListener('visibilitychange', start);
+      // "Chegou": o topo da seção passou de 35% da altura da tela
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }, { rootMargin: '-35% 0px -64% 0px' }).observe(root);
+      // Saiu totalmente da tela: volta para a Malagueta, para a próxima visita começar sempre nela
+      let onScreen = false;
+      const reset = () => {
+        if (onScreen || cur === 0) return;
+        if (isAnimating.current) { setTimeout(reset, 300); return; }
+        cur = 0; setBottle(0); paint(0);
+      };
+      new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; reset(); }).observe(root);
+
+      // Mouse e teclado
+      root.tabIndex = 0;
+      controlesCarrossel({ root, bottle, nav, start, stop, naTela: () => visible });
+
+      // Deslizar o dedo (mobile)
+      let x0 = null, y0 = 0;
+      root.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+      root.addEventListener('touchend', e => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+        x0 = null;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) nav(dx < 0 ? 1 : -1);
+      }, { passive: true });
+
+      setBottle(0);
+      paint(0);
+    })();
+  </script>
+
+  <script>
+    /* ---------- Carrossel da linha Marinada (temperos líquidos) ---------- */
+    (() => {
+      const root = document.querySelector('.mar');
+      if (!root) return;
+      const A = 'assets/temperos/';
+      // g = [left, top, width] em cqw: alinha a área visível de cada PNG (altura e centro iguais)
+      const slides = [
+        { name: 'Ervas Finas', l: 'Leveza<br>aromática', r: 'Em cada<br>prato!',
+          desc: 'Mistura equilibrada de ervas que realça o frescor de cada preparo.',
+          tags: ['Saladas', 'Frango', 'Legumes', 'Grelhados'],
+          img: 'ervas-finas.webp', g: [25.67, 3.29, 48.18], c: { bg: '#978f0c', word: '#87810d', ink: '#403115' } },
+        { name: 'Cúrcuma', l: 'Cor do sol,<br>vibrante', r: 'Cheio de sabor<br>e personalidade',
+          desc: 'Amarelo vibrante e sabor marcante para marinadas cheias de personalidade.',
+          tags: ['Aves', 'Arroz temperado', 'Legumes', 'Peixes'],
+          img: 'curcuma.webp', g: [26.06, 3.46, 48.17], c: { bg: '#ffb938', word: '#eda724', ink: '#473117' } },
+        { name: 'Chimichurri', l: 'O churrasco<br>já tem dono.', r: 'Intenso<br>e irresistível.',
+          desc: 'Tradicional, intenso e irresistível. Pronto para marinadas encorpadas.',
+          tags: ['Carnes', 'Churrasco', 'Marinadas'],
+          img: 'chimichurri.webp', g: [22.30, 2.95, 49.64], c: { bg: '#f6c35b', word: '#e5b555', ink: '#4e381f' } },
+        { name: 'Páprica Defumada', l: 'Um toque<br>defumado', r: 'De pura<br>intensidade.',
+          desc: 'Cor vibrante e sabor defumado único, que dá mais intensidade a cada prato.',
+          tags: ['Carnes', 'Aves', 'Receitas com personalidade'],
+          img: 'paprica-defumada.webp', g: [24.49, 3.11, 48.50], c: { bg: '#d56706', word: '#c35d03', ink: '#33190b' } }
+      ];
+      const $ = q => root.querySelector(q);
+      const hlL = $('.mar__hl--l'), hlR = $('.mar__hl--r'), info = $('.mar__info');
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const hasGsap = typeof gsap !== 'undefined';
+      const pad = n => String(n).padStart(2, '0');
+      depoisDeCarregar(() => slides.forEach(s => { new Image().src = A + s.img; }));
+
+      const bottle = document.createElement('div');
+      bottle.className = 'mar__bottle';
+      bottle.innerHTML = '<div class="bottle-float"><div class="bottle-slide"><img draggable="false"></div></div>';
+      $('.mar__stage').appendChild(bottle);
+      const bFloat = bottle.querySelector('.bottle-float'), bSlide = bottle.querySelector('.bottle-slide'), bImg = bSlide.querySelector('img');
+      const setBottle = i => {
+        const s = slides[i], [l, t, w] = s.g;
+        bottle.style.setProperty('--bl', l + 'cqw'); bottle.style.setProperty('--bt', t + 'cqw'); bottle.style.setProperty('--bw', w + 'cqw');
+        bImg.src = A + s.img; bImg.alt = 'Bravico Tempero Líquido ' + s.name + ' 500 ml';
+      };
+
+      if (hasGsap && !reduce) gsap.fromTo(bFloat, { y: 0, rotation: -1.5 }, { y: -16, rotation: 1.5, duration: 3.2, ease: 'sine.inOut', repeat: -1, yoyo: true });
+
+      const swapBottle = (next, d) => new Promise(resolve => {
+        if (!hasGsap) { setBottle(next); resolve(); return; }
+        const tl = gsap.timeline({ onComplete: resolve });
+        if (reduce) {
+          tl.to(bSlide, { opacity: 0, duration: .3 }).add(() => setBottle(next)).to(bSlide, { opacity: 1, duration: .3 });
+          return;
+        }
+        tl.to(bSlide, { x: -d * 60 + 'vw', rotationY: -d * 35, rotation: -d * 12, scale: .8, filter: 'blur(6px)', opacity: 0, duration: .6, ease: 'power3.in' })
+          .add(() => setBottle(next))
+          .fromTo(bSlide,
+            { x: d * 60 + 'vw', rotationY: d * 35, rotation: d * 12, scale: .8, filter: 'blur(6px)', opacity: 0 },
+            { x: 0, rotationY: 0, rotation: 0, scale: 1, filter: 'blur(0px)', opacity: 1, duration: .9, ease: 'back.out(1.4)', immediateRender: false });
+      });
+
+      const paint = i => {
+        const s = slides[i];
+        root.style.setProperty('--bg', s.c.bg); root.style.setProperty('--word', s.c.word); root.style.setProperty('--ink', s.c.ink);
+        hlL.innerHTML = s.l; hlR.innerHTML = s.r;
+        $('.mar__name').textContent = s.name;
+        $('.mar__kind').textContent = 'Tempero para marinar · 500 ml';
+        $('.mar__desc').textContent = s.desc;
+        $('.mar__tags').innerHTML = s.tags.map(t => '<li>' + t + '</li>').join('');
+        $('.mar__current').textContent = pad(i + 1);
+      };
+
+      let cur = 0, busy = false;
+      const go = (next, d) => {
+        next = (next + slides.length) % slides.length;
+        if (busy || next === cur) return;
+        busy = true; cur = next;
+        if (reduce) { paint(next); swapBottle(next, d).then(() => { busy = false; }); return; }
+        const txt = [hlL, hlR, info];
+        txt.forEach(el => el.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 14px' }], { duration: 320, easing: 'ease-in', fill: 'forwards' }));
+        setTimeout(() => {
+          paint(next);
+          txt.forEach((el, k) => el.animate([{ opacity: 0, translate: '0 -14px' }, { opacity: 1, translate: '0 0' }],
+            { duration: 500, delay: k * 90, easing: 'ease-out', fill: 'forwards' }));
+        }, 360);
+        Promise.all([swapBottle(next, d), new Promise(r => setTimeout(r, 1260))]).then(() => { busy = false; });
+      };
+
+      let timer = null, visible = false;
+      const stop = () => { clearInterval(timer); timer = null; };
+      const start = () => { stop(); if (reduce || !visible || document.hidden) return; timer = setInterval(() => go(cur + 1, 1), 5000); };
+      const nav = d => { go(cur + d, d); start(); };
+      document.addEventListener('visibilitychange', start);
+      // Mesma regra dos molhos: conta 5s depois que a pessoa chega e volta ao primeiro quando a seção sai da tela
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }, { rootMargin: '-35% 0px -64% 0px' }).observe(root);
+      let onScreen = false;
+      const reset = () => {
+        if (onScreen || cur === 0) return;
+        if (busy) { setTimeout(reset, 300); return; }
+        cur = 0; setBottle(0); paint(0);
+      };
+      new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; reset(); }).observe(root);
+      root.tabIndex = 0;
+      controlesCarrossel({ root, bottle, nav, start, stop, naTela: () => visible });
+      let x0 = null, y0 = 0;
+      root.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+      root.addEventListener('touchend', e => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) nav(dx < 0 ? 1 : -1);
+      }, { passive: true });
+
+      setBottle(0); paint(0);
+    })();
+  </script>
+
+  <script>
+    /* Tela de carregamento: espera as fontes e as imagens das três primeiras seções */
+    (() => {
+      const barra = document.querySelector('.loader__barra span');
+      const imagens = [...document.querySelectorAll('.hero__bg, .crunch__photo, .line__bottle img, .line__spoon.is-active, .line__star .is-on')];
+      const esperar = [
+        document.fonts ? document.fonts.ready : null,
+        ...imagens.map(i => i.complete ? null : new Promise(ok => { i.onload = i.onerror = ok; }))
+      ];
+      let prontas = 0;
+      const avancar = () => { if (barra) barra.style.transform = `scaleX(${++prontas / esperar.length})`; };
+      Promise.all(esperar.map(p => Promise.resolve(p).then(avancar, avancar))).then(() => setTimeout(fecharLoader, 300));
+    })();
+  </script>
+</body>
+</html>
